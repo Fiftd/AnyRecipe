@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>아무거나 레시피 · AnyRecipe</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>아무거나 레시피</h1>
+    <p>유튜브 요리 영상을 단계별 레시피 카드로 바꿔 드려요.</p>
+  </header>
+
+  <!-- 1. API 키 -->
+  <section class="panel">
+    <h2><span class="num">1</span> Gemini API 키</h2>
+    <div class="row">
+      <input id="key" type="password" placeholder="AIza... (Google AI Studio에서 발급)" autocomplete="off">
+      <button id="toggleKey" class="ghost" type="button">보기</button>
+    </div>
+    <label class="check"><input id="remember" type="checkbox"> 이 브라우저에 키 기억하기</label>
+    <button id="forget" class="link" type="button">저장된 키 삭제</button>
+    <p class="hint">키는 이 컴퓨터의 브라우저에만 저장되며 서버나 GitHub에는 저장되지 않아요.
+      <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">키 발급받기</a></p>
+  </section>
+
+  <!-- 2. 모델 -->
+  <section class="panel">
+    <h2><span class="num">2</span> 모델 선택</h2>
+    <div class="row">
+      <select id="model" disabled><option>먼저 모델을 불러오세요</option></select>
+      <button id="loadModels" type="button">모델 불러오기</button>
+    </div>
+    <p class="hint">추천: <b>gemini-3.5-flash-lite</b> (가장 저렴, 20분 영상 약 50원 · 무료 등급은 0원)</p>
+  </section>
+
+  <!-- 3. 영상 -->
+  <section class="panel">
+    <h2><span class="num">3</span> 요리 영상</h2>
+    <div class="row">
+      <input id="url" type="url" placeholder="https://www.youtube.com/watch?v=...">
+      <button id="run" type="button" disabled>레시피 만들기</button>
+    </div>
+    <p id="status" class="status"></p>
+    <ul id="log" class="log"></ul>
+  </section>
+
+  <!-- 결과 -->
+  <section id="result" hidden></section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
