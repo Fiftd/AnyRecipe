@@ -7,47 +7,71 @@
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<main>
-  <header>
-    <h1>아무거나 레시피</h1>
-    <p>유튜브 요리 영상을 단계별 레시피 카드로 바꿔 드려요.</p>
-  </header>
+<!-- 상단 네비게이션 -->
+<nav class="nav">
+  <a class="brand" href="/">🍳 아무거나 레시피</a>
+  <button id="agentTab" class="agent-tab" type="button" aria-expanded="false">
+    <span id="agentDot" class="dot"></span> AI Agent <small id="agentModel"></small>
+  </button>
+</nav>
 
-  <!-- 1. API 키 -->
-  <section class="panel">
-    <h2><span class="num">1</span> Gemini API 키</h2>
+<!-- AI Agent 설정 패널 (오른쪽 상단 탭을 누르면 열림) -->
+<aside id="agentPanel" class="agent-panel" hidden>
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-tab="key" type="button"><span class="num">1</span> API 키</button>
+    <button class="tab" data-tab="model" type="button"><span class="num">2</span> 모델 선택</button>
+  </div>
+
+  <!-- 탭 1: API 키 -->
+  <div class="tab-body" data-body="key">
+    <label for="key">AI Agent API 키 <small>(Google Gemini)</small></label>
     <div class="row">
-      <input id="key" type="password" placeholder="AIza... (Google AI Studio에서 발급)" autocomplete="off">
+      <input id="key" type="password" placeholder="AIza..." autocomplete="off">
       <button id="toggleKey" class="ghost" type="button">보기</button>
     </div>
     <label class="check"><input id="remember" type="checkbox"> 이 브라우저에 키 기억하기</label>
     <button id="forget" class="link" type="button">저장된 키 삭제</button>
-    <p class="hint">키는 이 컴퓨터의 브라우저에만 저장되며 서버나 GitHub에는 저장되지 않아요.
-      <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">키 발급받기</a></p>
-  </section>
+    <p class="hint">키는 이 컴퓨터의 브라우저에만 저장되고 서버·GitHub에는 저장되지 않아요.
+      <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">키 발급받기 ↗</a></p>
+    <button id="toModel" type="button" class="full">다음: 모델 불러오기 →</button>
+  </div>
 
-  <!-- 2. 모델 -->
-  <section class="panel">
-    <h2><span class="num">2</span> 모델 선택</h2>
+  <!-- 탭 2: 모델 선택 -->
+  <div class="tab-body" data-body="model" hidden>
+    <label for="model">사용할 모델</label>
     <div class="row">
-      <select id="model" disabled><option>먼저 모델을 불러오세요</option></select>
-      <button id="loadModels" type="button">모델 불러오기</button>
+      <select id="model"><option value="">먼저 모델을 불러오세요</option></select>
+      <button id="loadModels" class="ghost" type="button">불러오기</button>
     </div>
-    <p class="hint">추천: <b>gemini-3.5-flash-lite</b> (가장 저렴, 20분 영상 약 50원 · 무료 등급은 0원)</p>
-  </section>
+    <p class="hint">추천: <b>gemini-3.5-flash-lite</b> — 가장 저렴해요 (20분 영상 약 50원, 무료 등급은 0원).</p>
+    <button id="done" type="button" class="full">완료</button>
+  </div>
+  <p id="agentMsg" class="msg"></p>
+</aside>
 
-  <!-- 3. 영상 -->
+<!-- 설정이 안 됐을 때 네비게이션 바로 아래 안내 -->
+<div id="setupBanner" class="banner" hidden>
+  <span>⚠ AI Agent 설정이 필요해요: <b id="missing"></b></span>
+  <button id="openSetup" type="button">설정하기</button>
+</div>
+
+<main>
+  <header class="hero">
+    <h1>요리 영상을 레시피 카드로</h1>
+    <p>유튜브 링크만 넣으면 AI가 영상을 보고 재료와 조리 단계를 정리해 드려요.</p>
+  </header>
+
   <section class="panel">
-    <h2><span class="num">3</span> 요리 영상</h2>
     <div class="row">
       <input id="url" type="url" placeholder="https://www.youtube.com/watch?v=...">
-      <button id="run" type="button" disabled>레시피 만들기</button>
+      <button id="run" type="button">레시피 만들기</button>
     </div>
+    <label class="check agent-opt"><input id="useAgent" type="checkbox" checked>
+      AI Agent 재확인 사용 <small>— 애매한 구간을 AI가 스스로 골라 다시 봐요 (더 정확, 조금 더 오래 걸림)</small></label>
     <p id="status" class="status"></p>
     <ul id="log" class="log"></ul>
   </section>
 
-  <!-- 결과 -->
   <section id="result" hidden></section>
 </main>
 <script src="/static/app.js"></script>

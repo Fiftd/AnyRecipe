@@ -18,6 +18,7 @@ import json
 import os
 import re
 import sys
+import time
 from pathlib import Path
 
 from google import genai
@@ -42,6 +43,10 @@ SYSTEM_PROMPT = """너는 요리 영상을 보고 한국어 레시피를 만드�
 - 분량은 영상에서 말하거나 보여준 그대로 쓴다. 정확한 양이 없으면
   '한 숟갈', '한 줌', '약간'처럼 화면에서 보이는 생활 단위로 쓰고 basis=visual_estimate 로 표시한다.
   근거 없이 g, mL 숫자를 만들어내지 않는다.
+- 썰기·다지기·양념장 만들기 같은 사전 준비는 prep(0단계)에 쓰고, steps 에는 불을 쓰는 조리만 쓴다.
+- steps 는 한 단계에 한 가지 동작만 담아 잘게 나눈다. (예: '고기 굽기'와 '채소 넣기'는 별도 단계)
+- 영상에서 실제로 넣는 장면이나 말이 없는 재료를 추측해서 넣지 않는다.
+- 실제로 사용한 양과 '다음엔 이렇게 하라'는 사후 제안을 구분한다. 사후 제안은 tips 에 쓴다.
 - 모든 시점은 MM:SS 형식으로 쓴다. 영상 길이를 넘는 시점은 쓰지 않는다.
 - 요리 영상이 아니면 recipes 를 빈 목록으로 두고 warnings 에 이유를 적는다."""
 
@@ -64,6 +69,48 @@ def youtube_id(url: str) -> str:
     return match.group(1)
 
 
+def canonical_url(url: str) -> str:
+    """youtu.be/…, &t=…, &si=… 가 붙은 주소를 Gemini가 읽는 표준 형식으로 바꿉니다."""
+    return f"https://www.youtube.com/watch?v={youtube_id(url)}"
+
+
+def upload_video(client, url: str, log=print) -> types.FileData:
+    """[대체 경로] Gemini가 유튜브 링크를 직접 못 열 때: 영상을 내려받아 Gemini 파일 저장소에 올립니다.
+    (올린 파일은 Google 쪽에서 48시간 뒤 자동 삭제)"""
+    import step3_photos                                   # 3단계의 다운로드 기능을 재사용
+    folder = HERE / "output" / youtube_id(url)
+    video, _ = step3_photos.download_video(url, folder, log)
+    log("영상을 Gemini에 업로드하고 있어요.")
+    f = client.files.upload(file=str(video))
+    while f.state and f.state.name == "PROCESSING":       # Gemini가 영상을 처리할 때까지 대기
+        time.sleep(3)
+        f = client.files.get(name=f.name)
+    if f.state and f.state.name == "FAILED":
+        raise ValueError("Gemini가 업로드한 영상을 처리하지 못했습니다.")
+    return types.FileData(file_uri=f.uri, mime_type=f.mime_type)
+
+
+def is_url_problem(exc: Exception) -> bool:
+    """Gemini가 유튜브 링크를 열지 못해 생긴 오류인지 (400 INVALID_ARGUMENT)"""
+    return getattr(exc, "code", None) == 400 or "Unsupported MIME" in str(exc)
+
+
+def analyze_any(client, model: str, url: str, log=print):
+    """유튜브 링크로 먼저 분석하고, 링크를 못 열면 업로드 방식으로 다시 시도합니다.
+    (레시피, 사용량, 이후 재확인에 쓸 영상 정보) 를 돌려줍니다."""
+    from google.genai import errors
+    video = types.FileData(file_uri=canonical_url(url))
+    try:
+        book, usage = analyze(client, model, url, video)
+    except errors.ClientError as exc:
+        if not is_url_problem(exc):
+            raise
+        log("Gemini가 이 유튜브 링크를 직접 열지 못해, 영상을 내려받아 올리는 방식으로 다시 시도해요.")
+        video = upload_video(client, url, log)
+        book, usage = analyze(client, model, url, video)
+    return book, usage, video
+
+
 def list_models(client):
     """내 키로 쓸 수 있는 Gemini 모델 이름을 출력합니다."""
     for m in client.models.list():
@@ -71,9 +118,9 @@ def list_models(client):
             print(m.name.replace("models/", ""))
 
 
-def analyze(client, model: str, url: str) -> tuple[RecipeBook, types.GenerateContentResponseUsageMetadata]:
-    # 1) 영상 부분: 유튜브 URL을 그대로 넘깁니다. 다운로드할 필요가 없습니다.
-    video_part = types.Part(file_data=types.FileData(file_uri=url))
+def analyze(client, model: str, url: str, video: types.FileData | None = None) -> tuple[RecipeBook, types.GenerateContentResponseUsageMetadata]:
+    # 1) 영상 부분: 유튜브 URL을 그대로 넘깁니다. (video 가 주어지면 업로드한 파일 사용)
+    video_part = types.Part(file_data=video or types.FileData(file_uri=canonical_url(url)))
 
     # 2) 요청 부분: 무엇을 해 달라는지 적습니다.
     request_part = types.Part(text="이 요리 영상을 단계별 레시피 카드로 정리해 줘.")
@@ -143,7 +190,7 @@ def main():
 
     video_id = youtube_id(args.url)
     print(f"[1/3] {model} 모델이 영상을 보고 있어요... (몇십 초~몇 분 걸려요)")
-    book, usage = analyze(client, model, args.url)
+    book, usage, _ = analyze_any(client, model, args.url)
 
     print("[2/3] 시점 검사")
     problems = check_times(book)
@@ -164,6 +211,8 @@ def main():
         print("  재료:", ", ".join(f"{x.name} {x.amount}" for x in r.ingredients))
         for i, s in enumerate(r.steps, 1):
             print(f"  {i}. [{s.start}~{s.end}] {s.title} - {s.description}")
+        for p in r.prep:
+            print("  손질:", p)
     for w in book.warnings:
         print("  ⚠", w)
     print_cost(model, usage)

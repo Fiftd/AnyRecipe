@@ -26,7 +26,8 @@ class Recipe(BaseModel):
     title: str = Field(description="요리 이름")
     servings: str = Field(description="몇 인분인지. 모르면 '미확인'")
     ingredients: list[Ingredient]
-    steps: list[Step]
+    prep: list[str] = Field(description="0단계 재료 손질. 불 쓰기 전 미리 하는 썰기·다지기·양념장 만들기 등. 한 줄에 하나씩")
+    steps: list[Step] = Field(description="불을 쓰는 실제 조리 단계. 한 단계는 한 가지 동작, 보통 1분 안팎")
     tips: str = Field(description="주의점이나 팁. 없으면 빈 문자열")
 
 
