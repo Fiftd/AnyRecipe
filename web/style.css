@@ -31,7 +31,8 @@ body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 "Pretenda
 .banner button { padding:6px 14px; }
 
 /* 공통 */
-main { max-width:860px; margin:0 auto; padding:28px 18px 80px; }
+/* 본문 폭: PC에서는 화면 너비의 55%, 좁은 화면에서는 꽉 차게 (최소 860px 또는 화면 전체) */
+main { width:55vw; min-width:min(860px, 100%); max-width:100%; margin:0 auto; padding:28px 18px 80px; }
 .hero h1 { margin:0; font-size:28px; } .hero p { margin:4px 0 20px; color:var(--muted); }
 .panel, .recipe { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin-bottom:14px; }
 h2 { margin:0 0 12px; font-size:18px; }
@@ -48,7 +49,7 @@ button.link { background:none; color:var(--muted); padding:0; text-decoration:un
 .log { margin:6px 0 0; padding-left:18px; color:var(--muted); font-size:14px; }
 
 /* 결과 */
-#player { width:100%; aspect-ratio:16/9; border:0; border-radius:14px; margin-bottom:14px; background:#000; }
+#player { width:100%; aspect-ratio:16/9; max-height:72vh; border:0; border-radius:14px; margin-bottom:14px; background:#000; }
 .recipe h2 small { color:var(--muted); font-weight:400; font-size:14px; }
 .recipe h3 { font-size:15px; margin:16px 0 6px; color:var(--accent); }
 .ingredients { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:6px 14px; }
@@ -64,33 +65,133 @@ button.link { background:none; color:var(--muted); padding:0; text-decoration:un
 .agent-log { background:#f1f5ef; border:1px solid #d9e6d6; border-radius:14px; padding:14px 18px; margin-bottom:14px; }
 .agent-log summary { font-weight:700; cursor:pointer; } .agent-log ol { padding-left:20px; } .agent-log li { margin-top:10px; } .agent-log p { margin:2px 0 0; font-size:14px; }
 
-/* 슬라이드 카드 */
-.deck { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px 18px 14px; margin-bottom:16px; outline:none; }
+/* 슬라이드 카드 — 요리하면서 떨어져서도 읽히게: 큰 사진, 큰 단계 번호 */
+.deck { --stage:#fffdf8; --ink-soft:#4d554f; background:var(--card); border:1px solid var(--line); border-radius:18px;
+        padding:20px 22px 16px; margin-bottom:18px; outline:none; }
 .deck:focus-visible { border-color:var(--accent); }
-.deck-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:10px; }
-.deck-head h2 { margin:0; } .counter { color:var(--muted); font-size:14px; white-space:nowrap; }
-.viewport { position:relative; overflow:hidden; border-radius:12px; background:#fbf8f2; }
-.track { display:flex; transition:transform .35s ease; }
-.slide { flex:0 0 100%; min-height:340px; padding:18px; }
-.prep-slide { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
-.prep-col h3 { margin:0 0 8px; color:var(--accent); font-size:17px; } .prep-col h3 small { color:var(--muted); font-weight:400; font-size:13px; }
-.prep-col ul { list-style:none; padding:0; margin:0; columns:2; } .prep-col li { margin-bottom:4px; break-inside:avoid; }
-.prep-col ol { padding-left:20px; margin:0; }
-.step-slide { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:20px; align-items:center; }
-.step-slide img, .no-photo { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:10px; background:#e9e3d6; }
+.deck-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:12px; }
+.deck-head h2 { margin:0; font-size:clamp(22px, 1.5vw, 28px); letter-spacing:-.01em; }
+.counter { color:var(--muted); font-size:15px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+
+/* 진행 막대: 단계 수만큼 칸, 지난 단계는 채움 */
+.progress { display:flex; gap:4px; margin:4px 0 12px; }
+.progress i { flex:1; height:6px; border-radius:3px; background:#ebe5d9; transition:background .25s; }
+.progress i.done { background:#d9a58e; } .progress i.now { background:var(--accent); }
+
+.viewport { position:relative; overflow:hidden; border-radius:14px; background:var(--stage); border:1px solid var(--line); transition:height .3s ease; }
+/* 슬라이드마다 자기 높이: 재료가 많은 0단계는 길어지고, 사진 카드는 16:9 사진에 맞는 높이 */
+.track { display:flex; align-items:flex-start; transition:transform .4s cubic-bezier(.2,.7,.2,1); }
+.slide { flex:0 0 100%; }
+/* 단계 카드: 사진 16:9 높이가 기본, 설명이 길면 카드가 그만큼 늘어나고 사진은 그 높이를 꽉 채움 */
+.step-slide { min-height:300px; }
+
+/* 단계 카드: 사진이 주인공 (왼쪽 약 63%, 가장자리까지) */
+.step-slide { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(320px,1fr); }
+.shot { position:relative; margin:0; background:#e9e3d6; }
+.shot::before { content:""; display:block; padding-top:56.25%; }   /* 최소 높이 = 16:9, 글이 길면 칸 높이만큼 늘어남 */
+.shot img, .shot .no-photo { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
 .no-photo { display:grid; place-items:center; color:var(--muted); }
-.step-no { display:inline-block; background:var(--accent); color:#fff; border-radius:20px; padding:2px 12px; font-size:13px; font-weight:700; }
-.step-text h3 { margin:10px 0 6px; font-size:22px; } .step-text p { margin:0 0 14px; font-size:17px; }
-.nav-btn { position:absolute; top:50%; transform:translateY(-50%); z-index:2; width:40px; height:40px; padding:0; border-radius:50%;
-           background:rgba(255,255,255,.92); color:var(--ink); font-size:26px; line-height:1; box-shadow:0 2px 8px rgba(0,0,0,.15); }
-.nav-btn.prev { left:8px; } .nav-btn.next { right:8px; } .nav-btn:disabled { opacity:0; }
-.step-slide, .prep-slide { padding-left:56px; padding-right:56px; }
-.thumbs { display:flex; gap:8px; overflow-x:auto; padding:12px 2px 4px; }
-.thumb { flex:0 0 118px; display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:6px; background:#f3eee5; color:var(--ink);
-         border:2px solid transparent; border-radius:10px; font-size:12px; text-align:left; white-space:normal; line-height:1.3; }
-.thumb img { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:6px; }
-.thumb span { font-weight:800; color:var(--accent); } .thumb.active { border-color:var(--accent); background:#fff; }
-@media (max-width:700px) {
-  .step-slide, .prep-slide { grid-template-columns:1fr; padding:14px 14px 56px; }
-  .nav-btn { top:auto; bottom:8px; transform:none; } .prep-col ul { columns:1; }
+.step-text { display:flex; flex-direction:column; justify-content:center; gap:4px; padding:clamp(18px, 2vw, 40px); padding-right:clamp(60px, 4vw, 72px); min-width:0; }
+.step-no { margin:0 0 6px; line-height:.9; color:var(--accent); font-variant-numeric:tabular-nums; }
+.step-no .big { font-size:clamp(56px, 4.6vw, 96px); font-weight:800; letter-spacing:-.04em; }
+.step-no .of { font-size:clamp(18px, 1.3vw, 24px); color:var(--muted); font-weight:600; margin-left:8px; }
+.step-text h3 { margin:6px 0 8px; font-size:clamp(24px, 1.9vw, 36px); line-height:1.25; letter-spacing:-.01em; }
+.step-text .desc { margin:0 0 20px; overflow-wrap:anywhere; font-size:clamp(18px, 1.25vw, 23px); line-height:1.65; color:var(--ink-soft); max-width:34em; }
+.step-text .time { align-self:flex-start; padding:10px 16px; font-size:15px; background:var(--ink); color:#fff; }
+.step-text .time:hover { background:var(--accent); }
+.step-text .src { color:var(--muted); font-size:13px; margin-top:6px; }
+
+/* 0단계: 재료 체크리스트 + 손질 순서 */
+.prep-slide { display:grid; grid-template-columns:1.3fr 1fr; gap:clamp(20px, 3vw, 56px); padding:clamp(22px, 2.4vw, 44px) clamp(60px, 4.5vw, 84px); }
+.prep-col h3 { margin:0 0 14px; font-size:clamp(22px, 1.6vw, 30px); } .prep-col h3 small { color:var(--muted); font-weight:400; font-size:15px; margin-left:6px; }
+.checklist { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:0 22px; }
+.checklist label { display:flex; align-items:baseline; gap:10px; padding:7px 2px; border-bottom:1px dashed var(--line); cursor:pointer;
+                   font-size:clamp(17px, 1.15vw, 21px); }
+.checklist input { width:18px; height:18px; accent-color:var(--accent); flex:none; transform:translateY(2px); }
+.checklist .name { font-weight:700; } .checklist .amt { margin-left:auto; color:var(--ink-soft); text-align:right; white-space:nowrap; }
+.checklist input:checked ~ span { color:#a7aaa3; text-decoration:line-through; }
+.prep-steps { margin:0; padding:0; list-style:none; counter-reset:p; }
+.prep-steps li { counter-increment:p; display:flex; gap:12px; padding:9px 0; font-size:clamp(17px, 1.15vw, 21px); border-bottom:1px dashed var(--line); }
+.prep-steps li::before { content:counter(p); flex:none; width:28px; height:28px; border-radius:50%; background:#f1e6dc; color:var(--accent);
+                         font-weight:800; font-size:14px; display:grid; place-items:center; transform:translateY(1px); }
+.prep-col .tips { margin-top:16px; }
+
+/* 좌우 이동 버튼 */
+.nav-btn { position:absolute; top:50%; transform:translateY(-50%); z-index:2; width:48px; height:48px; padding:0; border-radius:50%;
+           background:rgba(255,255,255,.95); color:var(--ink); font-size:30px; line-height:1; box-shadow:0 3px 12px rgba(40,30,10,.18); }
+.nav-btn:hover { background:#fff; color:var(--accent); }
+.nav-btn.prev { left:10px; } .nav-btn.next { right:10px; } .nav-btn:disabled { opacity:0; pointer-events:none; }
+
+/* 필름 스트립 썸네일 */
+.thumbs { display:flex; gap:10px; overflow-x:auto; padding:14px 2px 6px; scrollbar-width:thin; }
+.thumb { position:relative; flex:0 0 clamp(128px, 9.5vw, 176px); display:flex; flex-direction:column; gap:6px; padding:0; background:none; color:var(--ink);
+         border-radius:10px; text-align:left; white-space:normal; line-height:1.3; }
+.thumb img, .thumb .blank, .prep-thumb::before { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:9px; display:block;
+         outline:3px solid transparent; outline-offset:-3px; transition:outline-color .2s; }
+.thumb .blank { background:#e9e3d6; }
+.prep-thumb::before { content:""; background:#f1e6dc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='36' height='36'%3E%3Cpath fill='%23c2552d' d='M4 6h16v2H4zm0 5h16v2H4zm0 5h10v2H4z'/%3E%3C/svg%3E") center/32px no-repeat; }
+.thumb .tn { position:absolute; top:6px; left:6px; min-width:24px; height:24px; padding:0 6px; border-radius:12px; background:rgba(30,34,31,.82);
+             color:#fff; font-size:13px; font-weight:800; display:grid; place-items:center; }
+.thumb em { font-style:normal; font-size:13px; color:var(--ink-soft); padding:0 2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.thumb.active img, .thumb.active .blank, .thumb.prep-thumb.active::before { outline-color:var(--accent); }
+.thumb.active .tn { background:var(--accent); } .thumb.active em { color:var(--ink); font-weight:700; }
+
+@media (max-width:860px) {
+  .step-slide, .prep-slide { grid-template-columns:1fr; }
+  .step-text { padding:18px 18px 72px; }
+  .prep-slide { padding:20px 18px 72px; }
+  .nav-btn { top:auto; bottom:12px; transform:none; }
 }
+@media (prefers-reduced-motion:reduce) { .track, .progress i { transition:none; } }
+
+/* 최근 레시피 */
+.history { margin-top:26px; } .history h2 { font-size:17px; }
+.history-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:12px; }
+.history-item { display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:8px; text-align:left; white-space:normal;
+                background:#fff; color:var(--ink); border:1px solid var(--line); border-radius:12px; }
+.history-item:hover { border-color:var(--accent); }
+.history-item img, .history-item .no-photo { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:8px; }
+.history-item small { color:var(--muted); font-size:12px; }
+
+/* 진행 기록 접기 버튼 */
+.status-row { display:flex; align-items:center; gap:8px; margin-top:10px; }
+.status-row .status { margin:0; }
+.log-toggle { padding:0; width:24px; height:24px; border-radius:50%; background:#efe9de; color:var(--muted); font-size:11px; line-height:24px; }
+.log-toggle:hover { color:var(--ink); }
+
+/* 네비게이션 탭 */
+.nav-left { display:flex; align-items:center; gap:22px; height:100%; }
+.nav-tabs { display:flex; gap:4px; height:100%; }
+.nav-tab { background:none; color:var(--muted); border-radius:0; padding:0 10px; height:100%; border-bottom:3px solid transparent; }
+.nav-tab.active { color:var(--ink); font-weight:700; border-bottom-color:var(--accent); }
+.count { display:inline-block; min-width:18px; padding:0 5px; border-radius:9px; background:var(--accent); color:#fff; font-size:11px; line-height:18px; }
+.count:empty { display:none; }
+
+/* 저장된 레시피 */
+.saved-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; }
+.saved-card { background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }
+.saved-card.fav { border-color:#e7b94a; }
+.saved-card .open { display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:0 0 10px; background:none; color:var(--ink);
+                    border-radius:0; text-align:left; white-space:normal; }
+.saved-card .open img, .saved-card .open .no-photo { width:100%; aspect-ratio:16/9; object-fit:cover; }
+.saved-card .open b, .saved-card .open small { padding:0 12px; } .saved-card .open small { color:var(--muted); font-size:12px; }
+.saved-foot { display:flex; align-items:center; gap:6px; padding:8px 12px; border-top:1px solid var(--line); margin-top:auto; }
+.saved-foot .left { flex:1; font-size:12px; color:var(--muted); } .saved-foot .left.fav { color:#a77b10; font-weight:700; }
+.star { background:none; color:#c9a13a; font-size:20px; padding:0 4px; } .star.on { color:#e0a800; }
+.del { background:none; color:var(--muted); font-size:12px; padding:2px 6px; } .del:hover { color:#b3261e; }
+.fav-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:10px 14px; margin-bottom:12px;
+           background:#fff; border:1px solid var(--line); border-radius:12px; font-size:14px; color:var(--muted); }
+.fav-bar button.on { background:#fff3cf; color:#8a6400; }
+@media (max-width:640px) { .nav-tabs .nav-tab { padding:0 6px; font-size:14px; } .brand { font-size:16px; } .nav-left { gap:8px; } }
+
+/* 편집 영상 */
+.edit-box { margin-bottom:12px; }
+.edit-video { width:100%; aspect-ratio:16/9; max-height:58vh; background:#000; border-radius:12px; display:block; }  /* 화면보다 커지지 않게 */
+.edit-box .hint { margin-top:6px; }
+
+/* 넓은 화면에서 글자·썸네일도 함께 키움 */
+@media (max-width:1230px) { main { width:auto; } }   /* 좁은 PC·태블릿·모바일은 전체 폭 사용 */
+
+/* 모바일 네비게이션: 로고 글자는 숨기고 아이콘만 */
+.brand { white-space:nowrap; }
+@media (max-width:640px) { .brand span { display:none; } .nav { padding:0 8px; } .agent-tab { padding:7px 9px; font-size:13px; } .nav-tabs .nav-tab { padding:0 5px; font-size:13px; } .nav-left { gap:6px; } }

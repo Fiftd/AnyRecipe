@@ -9,6 +9,7 @@ API 키는 요청 헤더(X-Api-Key)로만 받고, 서버는 파일·로그 어�
 (키를 '기억'하는 기능은 브라우저 쪽 localStorage 에서 처리합니다.)
 """
 import threading
+import time
 import uuid
 from pathlib import Path
 
@@ -23,6 +24,7 @@ import json
 import step1_analyze as step1
 import step2_agent as step2
 import step3_photos as step3
+import step4_edit as step4
 
 HERE = Path(__file__).parent
 app = FastAPI(title="AnyRecipe")
@@ -30,7 +32,8 @@ app.mount("/static", StaticFiles(directory=HERE / "web"), name="static")
 (HERE / "output").mkdir(exist_ok=True)
 app.mount("/media", StaticFiles(directory=HERE / "output"), name="media")   # 추출한 장면 사진 제공
 
-jobs: dict[str, dict] = {}   # 진행 중·완료된 작업 (메모리에만 보관, 서버를 끄면 사라짐)
+jobs: dict[str, dict] = {}   # 진행 중인 작업 (메모리). 완성된 결과는 output/영상ID/job_작업번호.json 에 저장
+RETENTION_DAYS = 3           # 저장된 레시피 보관 기간 (즐겨찾기는 영구 보관)
 
 
 def need_key(key: str | None) -> str:
@@ -106,10 +109,21 @@ def run_job(job_id: str, req: JobRequest, key: str):
         except Exception as exc:
             log("사진을 뽑지 못했어요. 글 레시피만 보여 드려요. (" + str(exc)[:120] + ")")
 
+        # 4단계: 조리 구간만 이어 붙인 편집 영상 (실패하면 화면에서 유튜브 원본 재생)
+        try:
+            video, duration = step3.download_video(req.url, out_dir, log)   # 이미 받았으면 재사용
+            edits = step4.make_edits(book, video, duration, out_dir, job_id, log)
+            job["edits"] = [dict(e, url=f"/media/{job['video_id']}/{e['file']}") if e else None for e in edits]
+        except Exception as exc:
+            log("편집 영상을 만들지 못했어요. 유튜브 원본으로 보여 드려요. (" + str(exc)[:120] + ")")
+
         price = step1.PRICES.get(req.model)   # 단가를 아는 모델만 비용 추정
         usage["usd"] = round(usage["input"] / 1e6 * price[0] + usage["output"] / 1e6 * price[1], 4) if price else None
-        job.update(status="done", book=book.model_dump(), problems=problems, usage=usage)
+        job.update(status="done", book=book.model_dump(), problems=problems, usage=usage,
+                   finished=time.strftime("%Y-%m-%d %H:%M"), created=time.time(), favorite=False)
         log("완료!")
+        # 결과 전체를 파일로 남겨 서버를 껐다 켜도 '최근 레시피'에서 다시 볼 수 있게 함
+        (out_dir / f"job_{job_id}.json").write_text(json.dumps(job, ensure_ascii=False, indent=2), encoding="utf-8")
     except Exception as exc:
         job.update(status="error", error=str(exc)[:500])
         log("오류: " + str(exc)[:200])
@@ -131,11 +145,105 @@ def start_job(req: JobRequest, x_api_key: str | None = Header(None)):
     return {"id": job_id}
 
 
+# ---------------------------------------------------------------- 저장된 레시피
+def saved_path(job_id: str) -> Path | None:
+    if not job_id.isalnum():                     # 경로 조작 방지 (작업번호는 영문·숫자만)
+        return None
+    found = list((HERE / "output").glob(f"*/job_{job_id}.json"))
+    return found[0] if found else None
+
+
+def created_at(j: dict, path: Path) -> float:
+    """만든 시각(초). 예전 파일에 값이 없으면 파일 수정 시각을 사용"""
+    return j.get("created") or path.stat().st_mtime
+
+
+def delete_saved(path: Path):
+    """레시피 하나와 관련 파일(초안·Agent 기록·사진)을 지우고, 그 영상의 레시피가 다 없어지면 영상도 지웁니다."""
+    folder, job_id = path.parent, path.stem.removeprefix("job_")
+    for name in (f"job_{job_id}.json", f"recipe_{job_id}.json", f"draft_{job_id}.json", f"agent_log_{job_id}.json"):
+        (folder / name).unlink(missing_ok=True)
+    for photo in (folder / "photos").glob(f"{job_id}_*.jpg"):
+        photo.unlink(missing_ok=True)
+    for edit in folder.glob(f"edit_{job_id}_*.mp4"):   # 편집 영상
+        edit.unlink(missing_ok=True)
+    if not list(folder.glob("job_*.json")):      # 이 영상으로 만든 저장 레시피가 더 없으면
+        for video in folder.glob("video*.*"):    # 내려받은 원본 영상도 정리 (필요하면 다시 받음)
+            video.unlink(missing_ok=True)
+
+
+def cleanup():
+    """보관 기간(3일)이 지난 레시피를 삭제합니다. 즐겨찾기는 지우지 않습니다."""
+    limit = time.time() - RETENTION_DAYS * 86400
+    for path in (HERE / "output").glob("*/job_*.json"):
+        try:
+            j = json.loads(path.read_text(encoding="utf-8"))
+            if not j.get("favorite") and created_at(j, path) < limit:
+                delete_saved(path)
+        except (ValueError, OSError):
+            continue
+
+
+cleanup()   # 서버를 켤 때 한 번 정리
+
+
 @app.get("/api/jobs/{job_id}")
 def get_job(job_id: str):
-    if job_id not in jobs:
-        raise HTTPException(404, "작업을 찾을 수 없습니다.")
-    return jobs[job_id]
+    if job_id in jobs:
+        return jobs[job_id]
+    path = saved_path(job_id)                    # 서버를 다시 켠 뒤에도 저장 파일에서 찾기
+    if path:
+        return json.loads(path.read_text(encoding="utf-8"))
+    raise HTTPException(404, "레시피를 찾을 수 없습니다. (보관 기간이 지나 삭제되었을 수 있어요)")
+
+
+@app.get("/api/saved")
+def saved_list():
+    """저장된 레시피 목록 (즐겨찾기 먼저, 그다음 최신순). 볼 때마다 기간 지난 것 정리"""
+    cleanup()
+    items = []
+    for path in (HERE / "output").glob("*/job_*.json"):
+        try:
+            j = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        photos = [p for r in j.get("photos") or [] for p in r if p]
+        expires = created_at(j, path) + RETENTION_DAYS * 86400
+        items.append({"id": j["id"], "title": " · ".join(r["title"] for r in j["book"]["recipes"]) or "레시피",
+                      "finished": j.get("finished", ""), "agent": j.get("agent"), "favorite": bool(j.get("favorite")),
+                      "hours_left": None if j.get("favorite") else max(0, int((expires - time.time()) / 3600)),
+                      "image": photos[-1] if photos else None, "sort": created_at(j, path)})
+    items.sort(key=lambda x: (not x["favorite"], -x["sort"]))
+    return items
+
+
+class FavoriteRequest(BaseModel):
+    favorite: bool
+
+
+@app.post("/api/saved/{job_id}/favorite")
+def set_favorite(job_id: str, req: FavoriteRequest):
+    """즐겨찾기 켜기/끄기. 켜면 영구 보관, 끄면 다시 3일 보관(만든 시각 기준)"""
+    path = saved_path(job_id)
+    if not path:
+        raise HTTPException(404, "레시피를 찾을 수 없습니다.")
+    j = json.loads(path.read_text(encoding="utf-8"))
+    j["favorite"] = req.favorite
+    j.setdefault("created", path.stat().st_mtime)
+    path.write_text(json.dumps(j, ensure_ascii=False, indent=2), encoding="utf-8")
+    if job_id in jobs:
+        jobs[job_id]["favorite"] = req.favorite
+    return {"favorite": req.favorite}
+
+
+@app.delete("/api/saved/{job_id}")
+def delete_one(job_id: str):
+    path = saved_path(job_id)
+    if not path:
+        raise HTTPException(404, "레시피를 찾을 수 없습니다.")
+    delete_saved(path)
+    jobs.pop(job_id, None)
+    return {"deleted": job_id}
 
 
 def free_port(start: int = 8000) -> int:

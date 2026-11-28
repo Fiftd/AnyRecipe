@@ -21,21 +21,25 @@ FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()   # pip 패키지(imageio-ffmpeg)에 �
 
 
 def download_video(url: str, folder: Path, log=print) -> tuple[Path, float]:
-    """영상을 저화질로 내려받습니다. 같은 영상이 이미 있으면 다시 받지 않습니다."""
+    """영상을 480p 이하로 내려받습니다. (화면+소리 합침) 같은 영상이 이미 있으면 다시 받지 않습니다.
+    사진 추출, 편집 영상, Gemini 업로드(대체 경로)에 같은 파일을 씁니다."""
     folder.mkdir(parents=True, exist_ok=True)
-    existing = [p for p in folder.glob("video.*") if p.suffix in (".mp4", ".webm", ".mkv")]
+    existing = [p for p in folder.glob("video_av.*") if p.suffix in (".mp4", ".webm", ".mkv")]
     options = {"quiet": True, "no_warnings": True, "noplaylist": True,
                "js_runtimes": {"node": {}},                     # 유튜브 해석에 Node.js 사용
-               "format": "b[height<=480]/bv*[height<=480]/w",   # 사진용이라 소리 없이 저화질이면 충분
+               # 유튜브는 화면과 소리를 따로 주므로 둘을 받아 합침. H.264(avc1)를 우선해 호환성 확보
+               "format": ("bv*[height<=480][vcodec^=avc1]+ba[ext=m4a]/bv*[height<=480]+ba"
+                          "/b[height<=480]/bv*[height<=480]"),
+               "merge_output_format": "mp4",
                "ffmpeg_location": FFMPEG,
-               "outtmpl": str(folder / "video.%(ext)s")}
+               "outtmpl": str(folder / "video_av.%(ext)s")}
     with yt_dlp.YoutubeDL(options) as ydl:
         if existing:
             info = ydl.extract_info(url, download=False)
             return existing[0], float(info.get("duration") or 0)
-        log("사진을 뽑기 위해 영상을 내려받고 있어요. (저화질, 한 번만)")
+        log("사진·편집 영상용으로 원본 영상을 내려받고 있어요. (480p, 한 번만)")
         info = ydl.extract_info(url, download=True)
-    video = next(p for p in folder.glob("video.*") if p.suffix in (".mp4", ".webm", ".mkv"))
+    video = next(p for p in folder.glob("video_av.*") if p.suffix in (".mp4", ".webm", ".mkv"))
     return video, float(info.get("duration") or 0)
 
 

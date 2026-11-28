@@ -9,7 +9,13 @@
 <body>
 <!-- 상단 네비게이션 -->
 <nav class="nav">
-  <a class="brand" href="/">🍳 아무거나 레시피</a>
+  <div class="nav-left">
+    <a class="brand" href="/">🍳 <span>아무거나 레시피</span></a>
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-view="make" type="button">레시피 만들기</button>
+      <button class="nav-tab" data-view="saved" type="button">저장된 레시피 <span id="savedCount" class="count"></span></button>
+    </div>
+  </div>
   <button id="agentTab" class="agent-tab" type="button" aria-expanded="false">
     <span id="agentDot" class="dot"></span> AI Agent <small id="agentModel"></small>
   </button>
@@ -55,7 +61,7 @@
   <button id="openSetup" type="button">설정하기</button>
 </div>
 
-<main>
+<main id="makeView">
   <header class="hero">
     <h1>요리 영상을 레시피 카드로</h1>
     <p>유튜브 링크만 넣으면 AI가 영상을 보고 재료와 조리 단계를 정리해 드려요.</p>
@@ -68,11 +74,24 @@
     </div>
     <label class="check agent-opt"><input id="useAgent" type="checkbox" checked>
       AI Agent 재확인 사용 <small>— 애매한 구간을 AI가 스스로 골라 다시 봐요 (더 정확, 조금 더 오래 걸림)</small></label>
-    <p id="status" class="status"></p>
+    <div class="status-row">
+      <p id="status" class="status"></p>
+      <button id="logToggle" class="log-toggle" type="button" title="진행 기록 보기" aria-expanded="false" hidden>▼</button>
+    </div>
     <ul id="log" class="log"></ul>
   </section>
 
   <section id="result" hidden></section>
+</main>
+
+<!-- 저장된 레시피 탭 -->
+<main id="savedView" hidden>
+  <header class="hero">
+    <h1>저장된 레시피</h1>
+    <p>만든 레시피는 <b>3일 동안</b> 보관된 뒤 자동으로 삭제돼요. <b>★ 즐겨찾기</b>한 레시피는 계속 보관돼요.</p>
+  </header>
+  <div id="savedList" class="saved-list"></div>
+  <p id="savedEmpty" class="hint" hidden>아직 저장된 레시피가 없어요. 레시피를 만들면 여기에 모여요.</p>
 </main>
 <script src="/static/app.js"></script>
 </body>
