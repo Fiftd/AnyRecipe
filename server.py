@@ -85,10 +85,8 @@ def run_job(job_id: str, req: JobRequest, key: str):
         out_dir.mkdir(parents=True, exist_ok=True)
         if req.agent:   # 2단계: 초안 → 문제 찾기 → Agent 재확인 반복 → 최종
             book, draft, issues, tool_log, usage = step2.run_agent(client, req.model, req.url, log)
-            job.update(issues=issues, tools=[{k: v for k, v in t.items()} for t in tool_log])
-            (out_dir / f"draft_{job_id}.json").write_text(draft.model_dump_json(indent=2), encoding="utf-8")
-            (out_dir / f"agent_log_{job_id}.json").write_text(
-                json.dumps({"issues": issues, "tools": tool_log}, ensure_ascii=False, indent=2), encoding="utf-8")
+            # 초안·문제 목록·도구 기록은 job 파일 하나에 함께 저장 (초안과 최종 비교용)
+            job.update(issues=issues, tools=tool_log, draft=draft.model_dump())
         else:           # 1단계: AI 한 번 호출
             log(f"{req.model} 이(가) 유튜브 영상을 직접 보고 있어요. (몇십 초~몇 분)")
             book, u, _ = step1.analyze_any(client, req.model, req.url, log)
@@ -98,9 +96,6 @@ def run_job(job_id: str, req: JobRequest, key: str):
         problems = step1.check_times(book)
         for p in problems:
             log("주의: " + p)
-
-        # 작업마다 다른 파일명으로 저장 → 이전 결과를 덮어쓰지 않아 단계별 비교가 가능
-        (out_dir / f"recipe_{job_id}.json").write_text(book.model_dump_json(indent=2), encoding="utf-8")
 
         # 3단계: 단계별 실제 장면 사진 (실패해도 레시피는 보여 줌)
         try:
@@ -122,11 +117,22 @@ def run_job(job_id: str, req: JobRequest, key: str):
         job.update(status="done", book=book.model_dump(), problems=problems, usage=usage,
                    finished=time.strftime("%Y-%m-%d %H:%M"), created=time.time(), favorite=False)
         log("완료!")
-        # 결과 전체를 파일로 남겨 서버를 껐다 켜도 '최근 레시피'에서 다시 볼 수 있게 함
+        # 결과 전체를 job 파일 하나로 남김 (레시피·초안·Agent 기록·사진·편집 영상 정보)
         (out_dir / f"job_{job_id}.json").write_text(json.dumps(job, ensure_ascii=False, indent=2), encoding="utf-8")
     except Exception as exc:
         job.update(status="error", error=str(exc)[:500])
         log("오류: " + str(exc)[:200])
+    finally:
+        remove_source_video(job["video_id"], job_id)
+
+
+def remove_source_video(video_id: str, job_id: str):
+    """사진·편집 영상을 다 만든 뒤 내려받은 원본 영상을 지워 용량을 아낍니다.
+    (같은 영상을 처리 중인 다른 작업이 있으면 그 작업이 끝날 때 지움. 다시 필요하면 새로 받음)"""
+    if any(j["video_id"] == video_id and j["status"] == "running" and j["id"] != job_id for j in jobs.values()):
+        return
+    for video in (HERE / "output" / video_id).glob("video*.*"):
+        video.unlink(missing_ok=True)
 
 
 @app.post("/api/jobs")
@@ -170,6 +176,55 @@ def delete_saved(path: Path):
     if not list(folder.glob("job_*.json")):      # 이 영상으로 만든 저장 레시피가 더 없으면
         for video in folder.glob("video*.*"):    # 내려받은 원본 영상도 정리 (필요하면 다시 받음)
             video.unlink(missing_ok=True)
+        photos = folder / "photos"
+        if photos.is_dir() and not any(photos.iterdir()):
+            photos.rmdir()
+        if not any(folder.iterdir()):
+            folder.rmdir()
+
+
+def owner_of(f: Path) -> str:
+    """파일 이름에서 작업번호를 꺼냅니다. recipe_ID.json, draft_ID.json, agent_log_ID.json, edit_ID_0.mp4"""
+    if f.name.startswith("edit_"):
+        return f.stem.split("_")[1]
+    return f.stem.rsplit("_", 1)[-1]
+
+
+def sweep_leftovers():
+    """[서버 시작 때 한 번] 저장 목록에 없는 남은 파일을 정리합니다.
+    예전 버전이 따로 만든 draft_/agent_log_/recipe_ 파일은 남길 레시피의 job 파일 안으로 옮긴 뒤 지우고,
+    주인 없는 사진·편집 영상, 원본 영상, 빈 폴더를 정리합니다."""
+    for folder in (HERE / "output").iterdir():
+        if not folder.is_dir():
+            continue
+        keep = {p.stem.removeprefix("job_"): p for p in folder.glob("job_*.json")}
+        for job_id, path in keep.items():                      # 예전 형식 → job 파일 하나로 합치기
+            try:
+                j = json.loads(path.read_text(encoding="utf-8"))
+                draft, alog = folder / f"draft_{job_id}.json", folder / f"agent_log_{job_id}.json"
+                changed = False
+                if "draft" not in j and draft.exists():
+                    j["draft"], changed = json.loads(draft.read_text(encoding="utf-8")), True
+                if "tools" not in j and alog.exists():
+                    a = json.loads(alog.read_text(encoding="utf-8"))
+                    j["issues"], j["tools"], changed = a.get("issues", []), a.get("tools", []), True
+                if changed:
+                    path.write_text(json.dumps(j, ensure_ascii=False, indent=2), encoding="utf-8")
+            except (ValueError, OSError):
+                continue
+        for f in folder.iterdir():
+            if f.is_file() and not f.name.startswith("job_"):
+                if f.name.startswith("video") or f.suffix == ".json" or owner_of(f) not in keep:
+                    f.unlink(missing_ok=True)                  # 원본 영상, 합쳐진 JSON, 주인 없는 파일
+        photos = folder / "photos"
+        if photos.is_dir():
+            for f in photos.iterdir():
+                if f.stem.split("_")[0] not in keep:
+                    f.unlink(missing_ok=True)
+            if not any(photos.iterdir()):
+                photos.rmdir()
+        if not any(folder.iterdir()):
+            folder.rmdir()
 
 
 def cleanup():
@@ -184,7 +239,11 @@ def cleanup():
             continue
 
 
-cleanup()   # 서버를 켤 때 한 번 정리
+@app.on_event("startup")
+def on_startup():
+    """서버가 실제로 켜질 때만 정리 (모듈을 불러오기만 할 때는 실행되지 않음)"""
+    cleanup()          # 보관 기간 지난 레시피 삭제
+    sweep_leftovers()  # 남은 파일 정리 (이때는 진행 중인 작업이 없음)
 
 
 @app.get("/api/jobs/{job_id}")

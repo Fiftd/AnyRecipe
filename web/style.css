@@ -34,7 +34,7 @@ body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 "Pretenda
 /* 본문 폭: PC에서는 화면 너비의 55%, 좁은 화면에서는 꽉 차게 (최소 860px 또는 화면 전체) */
 main { width:55vw; min-width:min(860px, 100%); max-width:100%; margin:0 auto; padding:28px 18px 80px; }
 .hero h1 { margin:0; font-size:28px; } .hero p { margin:4px 0 20px; color:var(--muted); }
-.panel, .recipe { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin-bottom:14px; }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin-bottom:14px; }
 h2 { margin:0 0 12px; font-size:18px; }
 .num { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; margin-right:4px; }
 .row { display:flex; gap:8px; }
@@ -50,12 +50,6 @@ button.link { background:none; color:var(--muted); padding:0; text-decoration:un
 
 /* 결과 */
 #player { width:100%; aspect-ratio:16/9; max-height:72vh; border:0; border-radius:14px; margin-bottom:14px; background:#000; }
-.recipe h2 small { color:var(--muted); font-weight:400; font-size:14px; }
-.recipe h3 { font-size:15px; margin:16px 0 6px; color:var(--accent); }
-.ingredients { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:6px 14px; }
-.badge { font-size:11px; padding:1px 6px; border-radius:6px; background:#eee; color:var(--muted); }
-.badge.explicit { background:#e3f1e6; color:#2d6a3e; } .badge.visual_estimate { background:#fdf0dc; color:#8a5a12; }
-.steps { padding-left:22px; } .steps li { margin-bottom:12px; } .steps p { margin:2px 0 0; }
 .time { padding:2px 8px; font-size:13px; margin-right:6px; background:#efe9de; color:var(--ink); }
 .tips, .warn { background:#fbf8f2; border-radius:8px; padding:10px 14px; font-size:14px; }
 .warn { list-style:none; background:#fff4f2; }
@@ -144,14 +138,6 @@ button.link { background:none; color:var(--muted); padding:0; text-decoration:un
 }
 @media (prefers-reduced-motion:reduce) { .track, .progress i { transition:none; } }
 
-/* 최근 레시피 */
-.history { margin-top:26px; } .history h2 { font-size:17px; }
-.history-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:12px; }
-.history-item { display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:8px; text-align:left; white-space:normal;
-                background:#fff; color:var(--ink); border:1px solid var(--line); border-radius:12px; }
-.history-item:hover { border-color:var(--accent); }
-.history-item img, .history-item .no-photo { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:8px; }
-.history-item small { color:var(--muted); font-size:12px; }
 
 /* 진행 기록 접기 버튼 */
 .status-row { display:flex; align-items:center; gap:8px; margin-top:10px; }
@@ -195,3 +181,14 @@ button.link { background:none; color:var(--muted); padding:0; text-decoration:un
 /* 모바일 네비게이션: 로고 글자는 숨기고 아이콘만 */
 .brand { white-space:nowrap; }
 @media (max-width:640px) { .brand span { display:none; } .nav { padding:0 8px; } .agent-tab { padding:7px 9px; font-size:13px; } .nav-tabs .nav-tab { padding:0 5px; font-size:13px; } .nav-left { gap:6px; } }
+
+/* 하단 정보: 내용이 짧아도 항상 페이지 맨 아래, 가운데 정렬 */
+body { min-height:100vh; display:flex; flex-direction:column; }
+body > main { flex:0 0 auto; }
+.foot { margin-top:auto; border-top:1px solid var(--line); background:#fff; text-align:center; }
+.foot-inner { padding:18px 16px 14px; color:var(--muted); font-size:11px; line-height:1.6; }
+.foot p { margin:0; }
+.foot-title { color:var(--ink); font-weight:800; font-size:13px; margin-bottom:4px !important; }
+.foot-title span { color:var(--muted); font-weight:500; font-size:11px; margin-left:4px; }
+.foot-made b { color:var(--accent); }
+.foot-note { font-size:8px; margin-top:8px !important; }

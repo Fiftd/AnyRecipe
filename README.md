@@ -71,7 +71,7 @@ flowchart TD
 **① 1단계(AI 1회 호출)의 문제** — 삼겹살 `적당량`, 계란 `개`(숫자 빠짐), 손질 단계 없음, 한 단계가 2분 30초로 여러 동작이 섞임.
 → 2단계에서 **지시문·출력 형식을 보강**(0단계 손질 칸, 한 단계 한 동작, 추측 금지)한 것만으로 초안이 `삼겹살 한 줄`, `계란 1개`, 손질 5개, 9단계로 좋아졌습니다.
 
-**② 그 위에서 Agent가 한 일** — 같은 영상을 3번 실행한 실제 기록 (`output/7fOQowKG-4k/agent_log_*.json`):
+**② 그 위에서 Agent가 한 일** — 같은 영상을 3번 실행한 실제 기록 ([docs/examples/sundubu](docs/examples/sundubu/), 초안·Agent 기록·최종 결과 JSON 포함):
 
 | 실행 | 코드가 찾은 문제 | Agent가 스스로 고른 구간·질문 | 최종 결과의 변화 |
 |---|---|---|---|
@@ -153,7 +153,9 @@ step4_edit.py      4단계: 조리 구간만 이어 붙인 편집 영상 생성
 recipe_schema.py   AI가 지켜야 하는 레시피 출력 형식 (Pydantic)
 web/               화면 (index.html, app.js, style.css)
 docs/screenshots/  실행 결과 스크린샷
-output/            실행 결과 (영상·사진·JSON, Git 제외)
+docs/examples/     AI Agent 실제 실행 기록 (초안·재확인 기록·최종 결과 JSON)
+output/            실행 결과 (Git 제외) — 레시피마다 job_작업번호.json 1개 + 단계 사진 + 편집 영상
+                   내려받은 원본 영상은 사진·편집 영상을 만든 뒤 자동 삭제
 ```
 
 ## 8. 실행 결과

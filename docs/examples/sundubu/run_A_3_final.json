@@ -1,0 +1,124 @@
+{
+  "recipes": [
+    {
+      "title": "순두부찌개",
+      "servings": "미확인",
+      "ingredients": [
+        {
+          "name": "삼겹살",
+          "amount": "한 팩",
+          "basis": "visual_estimate"
+        },
+        {
+          "name": "순두부",
+          "amount": "한 팩",
+          "basis": "visual_estimate"
+        },
+        {
+          "name": "대파",
+          "amount": "한 줌",
+          "basis": "visual_estimate"
+        },
+        {
+          "name": "고춧가루",
+          "amount": "2 숟갈",
+          "basis": "explicit"
+        },
+        {
+          "name": "애호박",
+          "amount": "반 개",
+          "basis": "visual_estimate"
+        },
+        {
+          "name": "다진 마늘",
+          "amount": "1 숟갈",
+          "basis": "visual_estimate"
+        },
+        {
+          "name": "물",
+          "amount": "400ml",
+          "basis": "explicit"
+        },
+        {
+          "name": "멸치 코인 육수",
+          "amount": "1개",
+          "basis": "explicit"
+        },
+        {
+          "name": "양조간장",
+          "amount": "1 숟갈",
+          "basis": "explicit"
+        },
+        {
+          "name": "후추",
+          "amount": "약간",
+          "basis": "visual_estimate"
+        },
+        {
+          "name": "계란",
+          "amount": "1개",
+          "basis": "explicit"
+        }
+      ],
+      "prep": [
+        "삼겹살 물기를 닦고 냄비 크기에 맞게 썬다.",
+        "애호박의 양끝을 잘라내고 반 개 분량을 썬다.",
+        "대파 흰 부분을 썬다.",
+        "양파 반 개를 썬다."
+      ],
+      "steps": [
+        {
+          "title": "삼겹살 굽기",
+          "description": "냄비에 삼겹살을 넣고 노릇하게 구워준다.",
+          "start": "01:23",
+          "end": "02:21",
+          "photo_time": "02:15"
+        },
+        {
+          "title": "채소 손질하기",
+          "description": "애호박을 씻어서 썰고 대파의 흰 부분을 썰어 준비한다.",
+          "start": "01:40",
+          "end": "02:49",
+          "photo_time": "02:22"
+        },
+        {
+          "title": "채소와 고춧가루 넣고 볶기",
+          "description": "썬 대파와 양파를 넣고 고기와 함께 볶은 뒤 고춧가루 2스푼을 넣고 같이 볶아준다.",
+          "start": "03:55",
+          "end": "05:19",
+          "photo_time": "04:35"
+        },
+        {
+          "title": "물과 육수 넣고 끓이기",
+          "description": "물 400ml와 멸치 코인 육수 1개, 다진 마늘을 넣고 끓인다.",
+          "start": "05:19",
+          "end": "06:11",
+          "photo_time": "05:25"
+        },
+        {
+          "title": "애호박과 간장 넣기",
+          "description": "양조간장 1스푼과 썬 애호박을 넣고 푹 끓여준다.",
+          "start": "06:11",
+          "end": "07:13",
+          "photo_time": "06:15"
+        },
+        {
+          "title": "순두부 넣기",
+          "description": "순두부 한 팩을 통째로 넣고 먹기 좋은 크기로 잘라준 뒤 5분 정도 더 끓인다.",
+          "start": "07:13",
+          "end": "08:55",
+          "photo_time": "07:35"
+        },
+        {
+          "title": "계란 넣고 마무리하기",
+          "description": "마지막으로 후추를 약간 뿌리고 계란 1개를 깨서 넣은 뒤 끓여 완성한다.",
+          "start": "08:55",
+          "end": "09:08",
+          "photo_time": "09:05"
+        }
+      ],
+      "tips": "두툼한 삼겹살 대신 대패삼겹살을 사용하면 식감이 더 좋을 수 있으며, 물 양은 350ml 정도로 줄이거나 간을 조금 더 맞추는 것이 좋습니다."
+    }
+  ],
+  "warnings": []
+}
