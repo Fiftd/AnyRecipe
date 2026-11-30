@@ -110,10 +110,13 @@ button.link { background:none; color:var(--muted); padding:0; text-decoration:un
                          font-weight:800; font-size:14px; display:grid; place-items:center; transform:translateY(1px); }
 .prep-col .tips { margin-top:16px; }
 
-/* 좌우 이동 버튼 */
+/* 좌우 이동 버튼: 평소엔 40% 투명도로 사진을 가리지 않게, 마우스를 올리거나 키보드로 선택하면 선명하게 */
 .nav-btn { position:absolute; top:50%; transform:translateY(-50%); z-index:2; width:48px; height:48px; padding:0; border-radius:50%;
-           background:rgba(255,255,255,.95); color:var(--ink); font-size:30px; line-height:1; box-shadow:0 3px 12px rgba(40,30,10,.18); }
-.nav-btn:hover { background:#fff; color:var(--accent); }
+           display:grid; place-items:center; line-height:0;
+           background:#fff; color:var(--ink); box-shadow:0 3px 12px rgba(40,30,10,.18);
+           opacity:.4; transition:opacity .2s, color .2s; }
+.nav-btn svg { display:block; }
+.nav-btn:hover, .nav-btn:focus-visible { opacity:1; color:var(--accent); }
 .nav-btn.prev { left:10px; } .nav-btn.next { right:10px; } .nav-btn:disabled { opacity:0; pointer-events:none; }
 
 /* 필름 스트립 썸네일 */

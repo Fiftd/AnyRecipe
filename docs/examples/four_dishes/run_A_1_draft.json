@@ -1,0 +1,378 @@
+{
+  "recipes": [
+    {
+      "title": "소고기 토마토파스타",
+      "servings": "4인분",
+      "ingredients": [
+        {
+          "name": "토마토 파스타 소스",
+          "amount": "1.5통",
+          "basis": "explicit"
+        },
+        {
+          "name": "양파",
+          "amount": "1개",
+          "basis": "explicit"
+        },
+        {
+          "name": "당근",
+          "amount": "1/5개",
+          "basis": "explicit"
+        },
+        {
+          "name": "스파게티면",
+          "amount": "4인분(400g)",
+          "basis": "explicit"
+        },
+        {
+          "name": "소고기 다짐육",
+          "amount": "290g",
+          "basis": "explicit"
+        },
+        {
+          "name": "올리브오일",
+          "amount": "약간",
+          "basis": "visual_estimate"
+        },
+        {
+          "name": "바질",
+          "amount": "약간",
+          "basis": "visual_estimate"
+        },
+        {
+          "name": "파마산 치즈",
+          "amount": "약간",
+          "basis": "visual_estimate"
+        }
+      ],
+      "prep": [
+        "양파를 잘게 다진다.",
+        "당근을 잘게 채 썰어 다진다.",
+        "바질을 세척 후 물기를 제거한다."
+      ],
+      "steps": [
+        {
+          "title": "파스타면 삶기",
+          "description": "끓는 물에 소금을 넣고 파스타면을 넣어 8분간 삶는다.",
+          "start": "01:26",
+          "end": "01:36",
+          "photo_time": "01:30"
+        },
+        {
+          "title": "소고기 볶기",
+          "description": "중불로 달군 팬에 다진 소고기를 넣고 볶으며 소금과 후추로 간을 한다.",
+          "start": "01:36",
+          "end": "01:59",
+          "photo_time": "01:48"
+        },
+        {
+          "title": "채소 넣고 볶기",
+          "description": "볶은 소고기에 다져둔 양파와 당근을 넣고 함께 볶는다.",
+          "start": "01:59",
+          "end": "02:21",
+          "photo_time": "02:02"
+        },
+        {
+          "title": "토마토 소스 넣기",
+          "description": "토마토 파스타 소스를 넣고 잘 섞어가며 끓인다.",
+          "start": "02:21",
+          "end": "03:00",
+          "photo_time": "02:30"
+        },
+        {
+          "title": "면 코팅 및 소분하기",
+          "description": "삶은 면에 올리브오일을 뿌려 섞은 뒤 용기에 소분하고, 토마토 소스를 얹는다.",
+          "start": "03:00",
+          "end": "03:50",
+          "photo_time": "03:33"
+        },
+        {
+          "title": "토핑 올리기",
+          "description": "바질과 파마산 치즈를 파스타 위에 올려 마무리한다.",
+          "start": "04:02",
+          "end": "04:22",
+          "photo_time": "04:16"
+        }
+      ],
+      "tips": "토마토 스파게티는 도시락 용기에 담으면 물든 것이 잘 안 빠지므로 유리 용기에 담는 것을 추천합니다."
+    },
+    {
+      "title": "초간단 갈비탕 & 미역국",
+      "servings": "4인분",
+      "ingredients": [
+        {
+          "name": "소고기 샤브용",
+          "amount": "470g",
+          "basis": "explicit"
+        },
+        {
+          "name": "팽이버섯",
+          "amount": "1개",
+          "basis": "explicit"
+        },
+        {
+          "name": "마른 미역",
+          "amount": "2큰술",
+          "basis": "explicit"
+        },
+        {
+          "name": "대파",
+          "amount": "약간",
+          "basis": "explicit"
+        },
+        {
+          "name": "다진마늘",
+          "amount": "2큰술",
+          "basis": "explicit"
+        },
+        {
+          "name": "진간장",
+          "amount": "1.5큰술",
+          "basis": "explicit"
+        },
+        {
+          "name": "참치액젓",
+          "amount": "2큰술",
+          "basis": "explicit"
+        },
+        {
+          "name": "소금",
+          "amount": "약간",
+          "basis": "visual_estimate"
+        },
+        {
+          "name": "국간장",
+          "amount": "약간",
+          "basis": "visual_estimate"
+        },
+        {
+          "name": "후추",
+          "amount": "약간",
+          "basis": "visual_estimate"
+        }
+      ],
+      "prep": [
+        "대파를 송송 썬다.",
+        "마른 미역을 물에 불린다."
+      ],
+      "steps": [
+        {
+          "title": "소고기 볶기",
+          "description": "냄비에 샤브용 소고기와 다진마늘 2큰술을 넣고 볶는다.",
+          "start": "04:29",
+          "end": "04:36",
+          "photo_time": "04:35"
+        },
+        {
+          "title": "물 붓고 끓이기",
+          "description": "물 4컵을 넣고 강불로 끓인다.",
+          "start": "04:36",
+          "end": "05:15",
+          "photo_time": "04:48"
+        },
+        {
+          "title": "갈비탕 간하기",
+          "description": "진간장 1.5큰술과 참치액젓 2큰술을 넣고 간을 맞춘다.",
+          "start": "05:15",
+          "end": "05:37",
+          "photo_time": "05:16"
+        },
+        {
+          "title": "팽이버섯 넣기",
+          "description": "손질한 팽이버섯과 송송 썬 대파를 넣고 소금으로 남은 간을 한 뒤 1~2분 정도 끓인다.",
+          "start": "05:37",
+          "end": "06:03",
+          "photo_time": "05:41"
+        },
+        {
+          "title": "미역국 끓이기",
+          "description": "국물의 절반을 덜어내고 불린 미역과 물을 추가한 뒤 국간장과 소금으로 간을 맞춰 10분간 끓인다.",
+          "start": "06:03",
+          "end": "06:35",
+          "photo_time": "06:18"
+        },
+        {
+          "title": "국 용기에 담기",
+          "description": "완성된 갈비탕과 미역국을 각각 용기에 소분하고 대파와 후추를 곁들인다.",
+          "start": "06:36",
+          "end": "07:10",
+          "photo_time": "06:57"
+        }
+      ],
+      "tips": "냉동실에 얼려두었던 국은 냄비에 바로 넣고 뚜껑을 덮어 끓이면 간편하게 해동하여 먹을 수 있습니다."
+    },
+    {
+      "title": "알록달록 유부초밥",
+      "servings": "4인분",
+      "ingredients": [
+        {
+          "name": "유부초밥 세트",
+          "amount": "1개",
+          "basis": "explicit"
+        },
+        {
+          "name": "당근",
+          "amount": "1개",
+          "basis": "explicit"
+        },
+        {
+          "name": "달걀",
+          "amount": "4개",
+          "basis": "explicit"
+        },
+        {
+          "name": "밥",
+          "amount": "6주걱",
+          "basis": "explicit"
+        },
+        {
+          "name": "소금",
+          "amount": "반큰술",
+          "basis": "explicit"
+        },
+        {
+          "name": "올리브유",
+          "amount": "1큰술",
+          "basis": "explicit"
+        },
+        {
+          "name": "알룰로스",
+          "amount": "1큰술",
+          "basis": "explicit"
+        },
+        {
+          "name": "레몬즙",
+          "amount": "0.8큰술",
+          "basis": "explicit"
+        },
+        {
+          "name": "홀그레인 머스타드",
+          "amount": "0.5큰술",
+          "basis": "explicit"
+        },
+        {
+          "name": "스라차차 소스",
+          "amount": "약간",
+          "basis": "visual_estimate"
+        },
+        {
+          "name": "파슬리",
+          "amount": "약간",
+          "basis": "visual_estimate"
+        }
+      ],
+      "prep": [
+        "당근을 얇게 채 썬다.",
+        "채 썬 당근에 소금 반큰술을 넣고 조물조물 절인다."
+      ],
+      "steps": [
+        {
+          "title": "스크램블 에그 만들기",
+          "description": "볼에 달걀을 깨서 풀고, 팬에 올리브유를 두른 뒤 달걀물을 부어 스크램블을 만든다.",
+          "start": "07:54",
+          "end": "08:27",
+          "photo_time": "08:24"
+        },
+        {
+          "title": "밥 양념하기",
+          "description": "따뜻한 밥에 유부초밥 세트에 동봉된 소스와 후레이크를 모두 넣고 잘 섞는다.",
+          "start": "08:28",
+          "end": "08:44",
+          "photo_time": "08:43"
+        },
+        {
+          "title": "유부초밥 만들기",
+          "description": "유부의 물기를 살짝 짜낸 후 양념한 밥을 채워 넣는다.",
+          "start": "08:45",
+          "end": "09:19",
+          "photo_time": "09:08"
+        },
+        {
+          "title": "당근라페 무치기",
+          "description": "절여둔 당근에 올리브유 1큰술, 알룰로스 1큰술, 레몬즙 0.8큰술, 홀그레인 머스타드 0.5큰술을 넣고 무친다.",
+          "start": "09:20",
+          "end": "09:47",
+          "photo_time": "09:43"
+        },
+        {
+          "title": "토핑 올리기",
+          "description": "유부초밥 위에 스크램블 에그와 당근라페 토핑을 얹고 소스와 파슬리로 마무리한다.",
+          "start": "09:48",
+          "end": "10:21",
+          "photo_time": "10:19"
+        }
+      ],
+      "tips": "유부초밥을 밀프렙으로 만들 경우 전자레인지에 약 4분간(해동된 것은 2분) 돌려서 해동하면 맛있게 먹을 수 있습니다."
+    },
+    {
+      "title": "촉촉 꼬소 치즈밥",
+      "servings": "4인분",
+      "ingredients": [
+        {
+          "name": "비엔나 소시지",
+          "amount": "10개",
+          "basis": "explicit"
+        },
+        {
+          "name": "통조림 옥수수",
+          "amount": "200ml",
+          "basis": "explicit"
+        },
+        {
+          "name": "모짜렐라 치즈",
+          "amount": "약간",
+          "basis": "explicit"
+        },
+        {
+          "name": "쪽파",
+          "amount": "약간",
+          "basis": "explicit"
+        },
+        {
+          "name": "밥",
+          "amount": "4인분",
+          "basis": "visual_estimate"
+        },
+        {
+          "name": "고추장",
+          "amount": "1큰술",
+          "basis": "explicit"
+        },
+        {
+          "name": "케찹",
+          "amount": "1큰술",
+          "basis": "explicit"
+        }
+      ],
+      "prep": [
+        "쪽파를 송송 썬다.",
+        "비엔나 소시지를 한 입 크기로 썬다."
+      ],
+      "steps": [
+        {
+          "title": "소시지 볶기",
+          "description": "달군 팬에 썬 소시지를 넣고 노릇하게 볶는다.",
+          "start": "11:04",
+          "end": "11:18",
+          "photo_time": "11:15"
+        },
+        {
+          "title": "밥에 양념 바르기",
+          "description": "용기에 담긴 밥 위에 고추장 1큰술과 케찹 1큰술을 각각 바른다.",
+          "start": "11:19",
+          "end": "11:29",
+          "photo_time": "11:26"
+        },
+        {
+          "title": "토핑 올리기",
+          "description": "옥수수콘, 송송 썬 쪽파, 볶은 소시지, 모짜렐라 치즈를 밥 위에 구역별로 보기 좋게 얹는다.",
+          "start": "11:30",
+          "end": "12:02",
+          "photo_time": "11:59"
+        }
+      ],
+      "tips": "아삭한 단무지나 김치를 다져서 넣으면 더욱 맛있으며, 먹기 전 전자레인지에 4분간 돌려 치즈를 녹여 먹습니다."
+    }
+  ],
+  "warnings": []
+}

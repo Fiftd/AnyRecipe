@@ -312,9 +312,9 @@ function deckHtml(r, ri, photos, edit, videoId) {
       <header class="deck-head"><h2>${escapeHtml(r.title)}</h2><span class="counter"></span></header>${editBox}
       ${bar}
       <div class="viewport">
-        <button class="nav-btn prev" aria-label="이전 단계">‹</button>
+        <button class="nav-btn prev" aria-label="이전 단계"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="track">${prep}${steps}</div>
-        <button class="nav-btn next" aria-label="다음 단계">›</button>
+        <button class="nav-btn next" aria-label="다음 단계"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
       <div class="thumbs">${thumbs}</div>
     </article>`;

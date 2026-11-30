@@ -1,0 +1,167 @@
+{
+  "recipes": [
+    {
+      "title": "우삼겹애호박덮밥",
+      "servings": "미확인",
+      "ingredients": [
+        {
+          "name": "우삼겹",
+          "amount": "200g",
+          "basis": "explicit"
+        },
+        {
+          "name": "애호박",
+          "amount": "절반 정도",
+          "basis": "explicit"
+        },
+        {
+          "name": "고추장",
+          "amount": "1스푼",
+          "basis": "explicit"
+        },
+        {
+          "name": "굴소스",
+          "amount": "1스푼",
+          "basis": "explicit"
+        },
+        {
+          "name": "설탕",
+          "amount": "1스푼",
+          "basis": "explicit"
+        },
+        {
+          "name": "흰밥",
+          "amount": "1그릇",
+          "basis": "visual_estimate"
+        },
+        {
+          "name": "통깨",
+          "amount": "약간",
+          "basis": "visual_estimate"
+        }
+      ],
+      "prep": [
+        "애호박 절반 정도의 양을 굵직하게 채 썰어 준비합니다."
+      ],
+      "steps": [
+        {
+          "title": "우삼겹 굽기",
+          "description": "팬에 우삼겹 200g을 올려 80% 정도만 익도록 구워줍니다.",
+          "start": "00:10",
+          "end": "00:12",
+          "photo_time": "00:11"
+        },
+        {
+          "title": "애호박과 양념 넣기",
+          "description": "채 썬 애호박과 고추장 1스푼, 굴소스 1스푼, 설탕 1스푼을 넣어줍니다.",
+          "start": "00:13",
+          "end": "00:18",
+          "photo_time": "00:16"
+        },
+        {
+          "title": "볶아내기",
+          "description": "애호박 숨이 죽을 때까지 골고루 볶아줍니다.",
+          "start": "00:19",
+          "end": "00:22",
+          "photo_time": "00:20"
+        },
+        {
+          "title": "밥 위에 올리기",
+          "description": "완성된 요리를 흰밥 위에 올리고 통깨를 뿌려 마무리합니다.",
+          "start": "00:24",
+          "end": "00:27",
+          "photo_time": "00:25"
+        }
+      ],
+      "tips": ""
+    },
+    {
+      "title": "우삼겹국수",
+      "servings": "미확인",
+      "ingredients": [
+        {
+          "name": "우삼겹",
+          "amount": "200g",
+          "basis": "explicit"
+        },
+        {
+          "name": "진간장",
+          "amount": "1스푼",
+          "basis": "explicit"
+        },
+        {
+          "name": "물",
+          "amount": "2컵반(약 450ml)",
+          "basis": "explicit"
+        },
+        {
+          "name": "치킨스톡",
+          "amount": "2/3스푼",
+          "basis": "explicit"
+        },
+        {
+          "name": "숙주",
+          "amount": "약 200g",
+          "basis": "explicit"
+        },
+        {
+          "name": "소면",
+          "amount": "1인분",
+          "basis": "visual_estimate"
+        },
+        {
+          "name": "대파",
+          "amount": "약간",
+          "basis": "visual_estimate"
+        },
+        {
+          "name": "후추",
+          "amount": "약간",
+          "basis": "visual_estimate"
+        }
+      ],
+      "prep": [
+        "소면을 미리 삶아 그릇에 담아둡니다."
+      ],
+      "steps": [
+        {
+          "title": "우삼겹 굽기 및 기름 닦기",
+          "description": "팬에 우삼겹 200g을 올려 노릇하게 굽고, 키친타올로 나온 기름을 닦아냅니다.",
+          "start": "00:32",
+          "end": "00:39",
+          "photo_time": "00:34"
+        },
+        {
+          "title": "간장 양념 볶기",
+          "description": "진간장 1스푼을 두르고 고기와 함께 한번 더 볶아줍니다.",
+          "start": "00:39",
+          "end": "00:42",
+          "photo_time": "00:40"
+        },
+        {
+          "title": "육수 끓이기",
+          "description": "물 2컵반(약 450ml)을 붓고 치킨스톡 2/3스푼을 넣은 뒤 물이 펄펄 끓을 때까지 끓입니다.",
+          "start": "00:43",
+          "end": "00:47",
+          "photo_time": "00:46"
+        },
+        {
+          "title": "숙주 넣기",
+          "description": "숙주를 한가득 넣고 30초 정도만 익혀줍니다.",
+          "start": "00:48",
+          "end": "00:51",
+          "photo_time": "00:49"
+        },
+        {
+          "title": "면과 고명 얹기",
+          "description": "삶아둔 소면 위에 건더기와 국물을 붓고 대파와 후추를 뿌려 완성합니다.",
+          "start": "00:51",
+          "end": "00:57",
+          "photo_time": "00:53"
+        }
+      ],
+      "tips": ""
+    }
+  ],
+  "warnings": []
+}
