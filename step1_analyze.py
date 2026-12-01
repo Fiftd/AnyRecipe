@@ -24,6 +24,7 @@ from pathlib import Path
 from google import genai
 from google.genai import types
 
+from measure import GUIDE, normalize_book
 from recipe_schema import RecipeBook, to_seconds
 
 HERE = Path(__file__).parent
@@ -40,15 +41,15 @@ SYSTEM_PROMPT = """너는 요리 영상을 보고 한국어 레시피를 만드�
 - 영상의 화면, 음성, 화면 자막을 모두 근거로 사용한다.
 - 영상에 요리가 여러 개면 각각 별도의 recipe로 나눈다.
 - 인트로, 광고, 시식(먹방), 잡담 구간은 조리 단계에서 제외한다.
-- 분량은 영상에서 말하거나 보여준 그대로 쓴다. 정확한 양이 없으면
-  '한 숟갈', '한 줌', '약간'처럼 화면에서 보이는 생활 단위로 쓰고 basis=visual_estimate 로 표시한다.
-  근거 없이 g, mL 숫자를 만들어내지 않는다.
+- 분량은 영상에서 말하거나 보여준 그대로 쓴다. 정확한 양이 없으면 아래 분량 표기 규칙에 따라
+  화면에 보이는 도구로 추정한다. 근거 없이 g 숫자를 만들어내지 않는다.
 - 썰기·다지기·양념장 만들기 같은 사전 준비는 prep(0단계)에 쓰고, steps 에는 불을 쓰는 조리만 쓴다.
 - steps 는 한 단계에 한 가지 동작만 담아 잘게 나눈다. (예: '고기 굽기'와 '채소 넣기'는 별도 단계)
 - 영상에서 실제로 넣는 장면이나 말이 없는 재료를 추측해서 넣지 않는다.
 - 실제로 사용한 양과 '다음엔 이렇게 하라'는 사후 제안을 구분한다. 사후 제안은 tips 에 쓴다.
 - 모든 시점은 MM:SS 형식으로 쓴다. 영상 길이를 넘는 시점은 쓰지 않는다.
-- 요리 영상이 아니면 recipes 를 빈 목록으로 두고 warnings 에 이유를 적는다."""
+- 요리 영상이 아니면 recipes 를 빈 목록으로 두고 warnings 에 이유를 적는다.
+""" + GUIDE
 
 
 def get_api_key() -> str:
@@ -67,6 +68,32 @@ def youtube_id(url: str) -> str:
     if not match:
         raise SystemExit("유튜브 영상 주소가 아닙니다: " + url)
     return match.group(1)
+
+
+RETRY_WAITS = (5, 15, 30)   # 서버 혼잡(503)·잠깐의 요청 한도(429) 때 기다렸다 다시 시도하는 간격(초)
+
+
+def generate(client, log=print, **kwargs):
+    """Gemini 호출. 서버가 붐비거나(503) 잠깐 한도에 걸리면(429) 조금 기다렸다가 자동으로 다시 시도합니다.
+    3번 다시 해도 안 되면 알기 쉬운 한국어 오류로 알려 줍니다."""
+    from google.genai import errors
+    for attempt in range(len(RETRY_WAITS) + 1):
+        try:
+            return client.models.generate_content(**kwargs)
+        except errors.APIError as exc:
+            code = getattr(exc, "code", None)
+            if code not in (429, 500, 503) or attempt == len(RETRY_WAITS):
+                if code == 503:
+                    raise ValueError("Gemini 서버에 요청이 몰려 있어요(503). 몇 분 뒤 다시 시도하거나 "
+                                     "AI Agent 탭에서 다른 모델을 골라 주세요.") from exc
+                if code == 429:
+                    raise ValueError("Gemini 사용 한도에 도달했어요(429). 잠시 뒤 다시 시도하거나, "
+                                     "무료 등급의 하루 한도라면 내일 다시 시도해 주세요.") from exc
+                raise
+            wait = RETRY_WAITS[attempt]
+            reason = "서버에 요청이 몰려" if code != 429 else "요청 한도에 걸려"
+            log(f"Gemini {reason} 잠시 기다렸다 다시 시도해요. ({wait}초 후, {attempt + 1}/{len(RETRY_WAITS)})")
+            time.sleep(wait)
 
 
 def canonical_url(url: str) -> str:
@@ -101,13 +128,13 @@ def analyze_any(client, model: str, url: str, log=print):
     from google.genai import errors
     video = types.FileData(file_uri=canonical_url(url))
     try:
-        book, usage = analyze(client, model, url, video)
+        book, usage = analyze(client, model, url, video, log)
     except errors.ClientError as exc:
         if not is_url_problem(exc):
             raise
         log("Gemini가 이 유튜브 링크를 직접 열지 못해, 영상을 내려받아 올리는 방식으로 다시 시도해요.")
         video = upload_video(client, url, log)
-        book, usage = analyze(client, model, url, video)
+        book, usage = analyze(client, model, url, video, log)
     return book, usage, video
 
 
@@ -118,7 +145,7 @@ def list_models(client):
             print(m.name.replace("models/", ""))
 
 
-def analyze(client, model: str, url: str, video: types.FileData | None = None) -> tuple[RecipeBook, types.GenerateContentResponseUsageMetadata]:
+def analyze(client, model: str, url: str, video: types.FileData | None = None, log=print) -> tuple[RecipeBook, types.GenerateContentResponseUsageMetadata]:
     # 1) 영상 부분: 유튜브 URL을 그대로 넘깁니다. (video 가 주어지면 업로드한 파일 사용)
     video_part = types.Part(file_data=video or types.FileData(file_uri=canonical_url(url)))
 
@@ -133,7 +160,8 @@ def analyze(client, model: str, url: str, video: types.FileData | None = None) -
         response_schema=RecipeBook,                                     # recipe_schema.py 의 형식
     )
 
-    response = client.models.generate_content(
+    response = generate(
+        client, log,
         model=model,
         contents=[types.Content(role="user", parts=[video_part, request_part])],
         config=config,
@@ -141,7 +169,7 @@ def analyze(client, model: str, url: str, video: types.FileData | None = None) -
 
     # 4) AI 답변(JSON 글자)을 파이썬 객체로 검증하며 변환. 형식이 틀리면 여기서 오류가 납니다.
     book = RecipeBook.model_validate_json(response.text)
-    return book, response.usage_metadata
+    return normalize_book(book), response.usage_metadata      # '한 숟갈' → '1T (15ml)' 처럼 단위 통일
 
 
 def check_times(book: RecipeBook) -> list[str]:

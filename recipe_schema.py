@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 
 class Ingredient(BaseModel):
     name: str = Field(description="재료 이름. 예: 순두부")
-    amount: str = Field(description="분량. 예: 300g, 한 팩, 한 숟갈, 약간")
+    amount: str = Field(description="분량. 예: 300g, 2T, 1t, 국자 1개, 소주잔 1잔, 1/2컵, 청경채 2포기, 한 꼬집")
     basis: Literal["explicit", "visual_estimate", "unknown"] = Field(
         description="explicit=말·자막·설명란에 정확히 나옴, visual_estimate=화면을 보고 추정, unknown=확인 불가")
 

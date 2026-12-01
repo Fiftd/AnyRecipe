@@ -20,24 +20,27 @@ from google import genai
 from google.genai import types
 
 import step1_analyze as step1
+from measure import GUIDE, normalize_book
 from recipe_schema import RecipeBook, to_seconds
 
-MAX_TURNS = 5          # Agent 가 도구를 부를 수 있는 최대 횟수 (비용·무한 반복 방지)
+MAX_TURNS = 8          # Agent 가 도구를 부를 수 있는 최대 횟수 (비용·무한 반복 방지)
 MAX_CLIP = 90          # 한 번에 다시 볼 수 있는 최대 구간(초)
 
 # ---------------------------------------------------------------- ② 문제 찾기 (규칙)
-VAGUE = ("적당", "적량", "알맞게", "취향", "?")
+VAGUE = ("적당", "적량", "알맞게", "취향", "?", "약간", "조금", "살짝", "소량")
 
 
 def find_issues(book: RecipeBook) -> list[str]:
     """초안에서 사람이 따라 하기 어려운 부분을 규칙으로 찾습니다."""
     issues = []
     for r in book.recipes:
+        vague = [x.name for x in r.ingredients if not x.amount.strip() or any(w in x.amount for w in VAGUE)]
+        if vague:   # 재료마다 한 줄씩이면 너무 많아서 요리별로 묶음
+            issues.append(f"[{r.title}] 분량이 '약간·적당량' 등으로 모호한 재료 {len(vague)}개: {', '.join(vague)} "
+                          "→ 넣는 장면에서 사용한 도구(계량스푼·밥숟가락·국자·소주잔·종지 등)와 횟수로 추정 필요")
         for x in r.ingredients:
             amount = x.amount.strip()
-            if not amount or any(w in amount for w in VAGUE):
-                issues.append(f"[{r.title}] 재료 '{x.name}'의 분량이 모호함: '{amount}'")
-            elif re.match(r"^(개|줄|팩|숟갈|스푼|컵|장|알|봉)", amount):
+            if re.match(r"^(개|줄|팩|숟갈|스푼|컵|장|알|봉)", amount):
                 issues.append(f"[{r.title}] 재료 '{x.name}'의 분량에 숫자가 빠짐: '{amount}'")
             if x.basis == "unknown":
                 issues.append(f"[{r.title}] 재료 '{x.name}'의 근거를 확인하지 못함")
@@ -74,10 +77,14 @@ inspect_clip 도구로 원본 영상의 특정 구간을 고해상도로 다시 
 - 문제 목록 중 따라 하는 사람에게 중요한 것부터 골라 확인한다. 한 번에 한 구간씩.
 - 질문은 구체적으로 쓴다. (예: '계란을 몇 개 넣는가?', '마늘을 냄비에 넣는 장면이 있는가?')
 - 초안의 시점을 참고해 구간을 정하되, 모르면 앞뒤로 넉넉하게 잡는다.
-- 충분히 확인했으면 도구를 더 부르지 말고, 확인한 사실을 한국어로 짧게 정리해 답한다."""
+- 분량이 모호한 재료는 그 재료를 넣는 장면 구간을 골라 '무슨 도구로 몇 번 넣는가?'를 묻는다.
+  가까운 시점에 넣는 양념은 한 구간에서 함께 묻는다. (예: '05:10~06:20 에 넣는 굴소스·노두유·두반장은 각각 무슨 도구로 몇 번?')
+- 한 번에 최대 3개 구간까지 동시에 요청할 수 있다.
+- 충분히 확인했으면 도구를 더 부르지 말고, 확인한 사실을 한국어로 짧게 정리해 답한다.
+""" + GUIDE
 
 
-def inspect_clip(client, model, video, start, end, question) -> dict:
+def inspect_clip(client, model, video, start, end, question, log=print) -> dict:
     """Agent 가 요청한 구간만 잘라 Gemini 에게 고해상도로 보여 주고 답을 받습니다."""
     s, e = to_seconds(start), to_seconds(end)
     if not 0 <= s < e:
@@ -87,9 +94,10 @@ def inspect_clip(client, model, video, start, end, question) -> dict:
                       video_metadata=types.VideoMetadata(start_offset=f"{s}s", end_offset=f"{e}s"))
     ask = types.Part(text=(f"이 클립은 원본 영상의 {start}~{step1_mmss(e)} 구간이다. "
                            f"질문: {question}\n화면과 음성에서 확인되는 사실만 답하고, 시점은 원본 영상 기준 MM:SS 로 쓴다. "
-                           "확인할 수 없으면 '확인 불가'라고 답한다."))
-    resp = client.models.generate_content(
-        model=model, contents=[types.Content(role="user", parts=[clip, ask])],
+                           "확인할 수 없으면 '확인 불가'라고 답한다. 분량을 물으면 사용한 도구(계량스푼 t/T, 밥숟가락=T, 국자, 소주잔, "
+                           "양념종지, 계량컵, 손으로 한 꼬집)와 횟수로 답하고, 도구가 애매하면 가장 가까운 것으로 '약 2T'처럼 추정한다."))
+    resp = step1.generate(
+        client, log, model=model, contents=[types.Content(role="user", parts=[clip, ask])],
         config=types.GenerateContentConfig(media_resolution=types.MediaResolution.MEDIA_RESOLUTION_HIGH))
     return {"answer": resp.text or "확인 불가", "range": f"{start}~{step1_mmss(e)}", "_usage": resp.usage_metadata}
 
@@ -128,7 +136,7 @@ def run_agent(client, model: str, url: str, log=print):
                                          tools=[types.Tool(function_declarations=[INSPECT_TOOL])])
     tool_log, summary = [], ""
     for turn in range(1, MAX_TURNS + 2):
-        resp = client.models.generate_content(model=model, contents=history, config=config)
+        resp = step1.generate(client, log, model=model, contents=history, config=config)
         add(resp.usage_metadata)
         history.append(resp.candidates[0].content)          # AI의 응답(도구 호출 포함)을 대화에 기록
         calls = resp.function_calls or []
@@ -140,11 +148,15 @@ def run_agent(client, model: str, url: str, log=print):
             log("③ 재확인 한도에 도달해 여기까지 확인한 내용으로 정리해요.")
             break
         responses = []
-        for call in calls:
+        for k, call in enumerate(calls):
             a = call.args or {}
+            if k >= 3:                                       # 한 번에 3개 구간까지만 (비용 제한)
+                responses.append(types.Part.from_function_response(
+                    name=call.name, response={"error": "한 번에 최대 3개 구간까지만 볼 수 있어요. 다음 차례에 요청하세요."}))
+                continue
             log(f"③ Agent 재확인 {turn}/{MAX_TURNS}: {a.get('start')}~{a.get('end')} — {a.get('question')}")
             try:
-                result = inspect_clip(client, model, video, a["start"], a["end"], a["question"])
+                result = inspect_clip(client, model, video, a["start"], a["end"], a["question"], log)
             except (KeyError, ValueError) as exc:
                 result = {"error": f"잘못된 요청: {exc}"}
             add(result.pop("_usage", None))
@@ -157,15 +169,16 @@ def run_agent(client, model: str, url: str, log=print):
     log("④ 재확인 결과를 반영해 최종 레시피를 정리해요.")
     findings = "\n".join(f"- [{t.get('range', t.get('start'))}] Q: {t.get('question')}\n  A: {t.get('answer') or t.get('error')}"
                          for t in tool_log) or "(재확인 없음)"
-    final = client.models.generate_content(
+    final = step1.generate(
+        client, log,
         model=model,
         contents=("레시피 초안:\n" + draft.model_dump_json(indent=1) +
                   "\n\n영상 재확인 결과:\n" + findings + "\n\nAgent 요약:\n" + summary +
-                  "\n\n재확인 결과를 반영해 초안을 고친 최종 레시피를 작성하라. 확인되지 않은 추측은 빼거나 warnings 에 적는다."),
+                  "\n\n재확인 결과를 반영해 초안을 고친 최종 레시피를 작성하라. 재확인에서 도구와 횟수가 확인된 분량은 '2T', '국자 1개'처럼 고친다. 확인되지 않은 추측은 빼거나 warnings 에 적는다."),
         config=types.GenerateContentConfig(system_instruction=step1.SYSTEM_PROMPT,
                                            response_mime_type="application/json", response_schema=RecipeBook))
     add(final.usage_metadata)
-    book = RecipeBook.model_validate_json(final.text)
+    book = normalize_book(RecipeBook.model_validate_json(final.text))   # 단위 통일: 2T (30ml)
     return book, draft, issues, tool_log, tokens
 
 
