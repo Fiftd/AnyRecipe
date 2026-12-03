@@ -5,8 +5,7 @@
 
 > 지능시스템 과제 — Workflow / AI Agent 개발
 
-![결과 화면]([/docs/demo.mp4](https://github.com/user-attachments/assets/ff7b1327-f489-47aa-bb1a-4a073aaf4309
-))
+https://github.com/user-attachments/assets/ff7b1327-f489-47aa-bb1a-4a073aaf4309
 
 ---
 
@@ -230,7 +229,9 @@ output/            실행 결과 (Git 제외) — 레시피마다 job_작업번�
 
 ### 시연 영상 (1분)
 
-▶ [시연 영상 보기 (docs/demo.mp4)](docs/demo.mp4) — 모델 선택 → 링크 입력 → Agent 재확인 진행 → 슬라이드 카드·편집 영상 → Agent 기록 → 저장된 레시피 (소리 없음)
+https://github.com/user-attachments/assets/ff7b1327-f489-47aa-bb1a-4a073aaf4309
+
+모델 선택 → 링크 입력 → Agent 재확인 진행 → 슬라이드 카드·편집 영상 → Agent 기록 → 저장된 레시피 (소리 없음)
 
 ### 화면
 
