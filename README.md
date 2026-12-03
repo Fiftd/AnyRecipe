@@ -1,10 +1,12 @@
+
 # 🍳 아무거나 레시피 (AnyRecipe)
 
 **유튜브 요리 영상 링크를 넣으면, AI Agent가 영상을 보고 재료·손질·조리 단계를 정리해 실제 장면 사진이 들어간 슬라이드 레시피 카드로 만들어 주는 웹 앱입니다.**
 
 > 지능시스템 과제 — Workflow / AI Agent 개발
 
-![결과 화면](/docs/demo.mp4)
+![결과 화면]([/docs/demo.mp4](https://github.com/user-attachments/assets/ff7b1327-f489-47aa-bb1a-4a073aaf4309
+))
 
 ---
 
