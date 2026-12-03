@@ -32,22 +32,47 @@
 이 프로젝트는 **정해진 순서로 진행되는 Workflow** 안에 **스스로 판단하는 AI Agent** 단계가 들어 있는 구조입니다.
 
 ```mermaid
-flowchart TD
-    A[사용자: 유튜브 링크 입력] --> B[① 초안 작성<br/>Gemini가 영상 전체를 저해상도로 시청<br/>→ 구조화된 레시피 JSON]
-    B -.링크를 못 열면.-> B2[영상 다운로드 후<br/>Gemini 파일 업로드] -.-> B
-    B --> C[② 문제 찾기 - 코드 규칙<br/>약간·적당량 · 숫자 빠진 분량 · 근거 불명<br/>손질 단계 없음 · 2분 넘는 단계]
-    C --> D{③ AI Agent 판단<br/>더 확인할 것이 있나?}
-    D -->|예: 구간·질문을 스스로 결정| E[inspect_clip 도구<br/>해당 구간만 고해상도로 재시청]
-    E -->|답변을 Agent에게 돌려줌| D
-    D -->|아니오 또는 최대 8회 도달| F[④ 최종 정리<br/>초안 + 재확인 결과 → 최종 레시피]
-    F --> G[시점 검사 - 코드]
-    G --> H[⑤ 사진 추출<br/>yt-dlp + FFmpeg, AI 토큰 0]
-    H --> H2[⑥ 조리 편집 영상<br/>단계 구간만 잘라 이어 붙이기, AI 토큰 0]
-    H2 --> I[편집 영상 + 슬라이드 레시피 카드 화면]
+flowchart TB
+    IN(["🎬 유튜브 링크"])
 
-    style D fill:#ffe9d6,stroke:#c2552d
-    style E fill:#ffe9d6,stroke:#c2552d
+    subgraph W1["Workflow · 정해진 순서"]
+        direction LR
+        S1["① 초안<br/>영상 전체를<br/>저해상도로 시청"] --> S2["② 문제 찾기<br/>‘약간’·긴 단계를<br/>코드로 검사"]
+    end
+
+    subgraph AG["AI Agent · 스스로 판단하는 반복 (최대 8회)"]
+        direction LR
+        J{"③ 더 볼 곳이<br/>있나?"} -- "구간·질문 선택" --> T["inspect_clip<br/>그 구간만<br/>고해상도로 재시청"]
+        T -- "답변" --> J
+    end
+
+    subgraph W2["Workflow · 정리와 제작"]
+        direction LR
+        S4["④ 최종 정리<br/>시점 검사<br/>단위 통일"] --> S5["⑤ 단계 사진<br/>FFmpeg"] --> S6["⑥ 편집 영상<br/>조리 장면만"]
+    end
+
+    OUT(["📖 레시피 카드<br/>+ 편집 영상"])
+
+    IN --> W1
+    W1 --> AG
+    AG -- "더 볼 곳 없음 · 8회 도달" --> W2
+    W2 --> OUT
+
+    classDef io fill:#1D2B27,stroke:#1D2B27,color:#F6F7F3
+    classDef wf fill:#FFFFFF,stroke:#AEB9B2,color:#1D2B27
+    classDef ag fill:#FFF1EC,stroke:#C8402A,color:#1D2B27
+    class IN,OUT io
+    class S1,S2,S4,S5,S6 wf
+    class J,T ag
+    style W1 fill:#F2F5F1,stroke:#CCD5CE
+    style W2 fill:#F2F5F1,stroke:#CCD5CE
+    style AG fill:#FFF8F5,stroke:#C8402A,stroke-width:2px
 ```
+
+> 회색 묶음은 정해진 순서대로 실행되는 **Workflow**, 빨간 묶음은 AI가 다음 행동을 스스로 고르는 **AI Agent**입니다. 그림 파일: [docs/flow.png](docs/flow.png)
+
+- ① 초안에서 Gemini가 유튜브 링크를 열지 못하면, 영상을 내려받아 Gemini에 올린 뒤 다시 분석합니다.
+- ⑤·⑥은 내 컴퓨터의 FFmpeg로 처리해 AI 토큰을 쓰지 않습니다.
 
 | 단계 | 담당 | 무엇을 판단하나 |
 |---|---|---|
@@ -193,12 +218,19 @@ export_example.py  저장된 실행 결과를 docs/examples/ 예제로 내보내
 recipe_schema.py   AI가 지켜야 하는 레시피 출력 형식 (Pydantic)
 web/               화면 (index.html, app.js, style.css)
 docs/screenshots/  실행 결과 스크린샷
+docs/demo.mp4      시연 영상 (1분)
 docs/examples/     AI Agent 실제 실행 기록 (초안·재확인 기록·최종 결과 JSON)
 output/            실행 결과 (Git 제외) — 레시피마다 job_작업번호.json 1개 + 단계 사진 + 편집 영상
                    내려받은 원본 영상은 사진·편집 영상을 만든 뒤 자동 삭제
 ```
 
 ## 8. 실행 결과
+
+### 시연 영상 (1분)
+
+▶ [시연 영상 보기 (docs/demo.mp4)](docs/demo.mp4) — 모델 선택 → 링크 입력 → Agent 재확인 진행 → 슬라이드 카드·편집 영상 → Agent 기록 → 저장된 레시피 (소리 없음)
+
+### 화면
 
 | 화면 | 설명 |
 |---|---|
