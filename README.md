@@ -4,7 +4,7 @@
 
 > 지능시스템 과제 — Workflow / AI Agent 개발
 
-![결과 화면](docs/screenshots/03_result_slides.png)
+![결과 화면](/docs/demo.mp4)
 
 ---
 
